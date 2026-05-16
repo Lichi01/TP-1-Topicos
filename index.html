@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cartelera CABA</title>
+    <meta name="description" content="Cartelera semanal de cine en CABA: cadenas comerciales, salas independientes, museos y centros culturales." />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Cartelera CABA">
+        <span class="brand-mark" aria-hidden="true">CC</span>
+        <span>
+          <strong>Cartelera CABA</strong>
+          <small>Cine, salas independientes y centros culturales</small>
+        </span>
+      </a>
+    </header>
+
+    <main>
+      <section class="control-band" aria-labelledby="page-title">
+        <div class="headline">
+          <p class="eyebrow">Semana del <span id="weekRange">6 al 12 de mayo</span></p>
+          <h1 id="page-title">Qué ver en CABA esta semana</h1>
+        </div>
+
+        <div class="week-switcher" aria-label="Seleccionar semana">
+          <button class="icon-button" type="button" id="prevWeek" aria-label="Semana anterior">‹</button>
+          <div class="week-label">
+            <strong id="weekTitle">Semana</strong>
+          </div>
+          <button class="icon-button" type="button" id="nextWeek" aria-label="Semana siguiente">›</button>
+        </div>
+
+        <form class="filters" id="filters" aria-label="Filtros de cartelera">
+          <label>
+            <span>Buscar</span>
+            <input id="search" type="search" placeholder="Película, sala, barrio..." autocomplete="off" />
+          </label>
+
+          <label>
+            <span>Tipo de espacio</span>
+            <select id="venueType">
+              <option value="all">Todos</option>
+              <option value="chain">Cines de cadena</option>
+              <option value="Independiente">Independientes</option>
+              <option value="Centro cultural">Centros culturales</option>
+              <option value="Museo">Museos</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Barrio</span>
+            <select id="neighborhood">
+              <option value="all">Todos</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Establecimiento</span>
+            <select id="venue">
+              <option value="all">Todos</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Precio máximo*</span>
+            <select id="maxPrice">
+              <option value="all">Sin límite</option>
+              <option value="0">Gratis</option>
+              <option value="2500">$2.500</option>
+              <option value="5000">$5.000</option>
+              <option value="8000">$8.000</option>
+            </select>
+          </label>
+        </form>
+      </section>
+
+      <section class="summary-strip" aria-label="Resumen">
+        <article>
+          <span id="countShows">0</span>
+          <small>Funciones</small>
+        </article>
+        <article>
+          <span id="countVenues">0</span>
+          <small>Espacios</small>
+        </article>
+        <article>
+          <span id="freeShows">0</span>
+          <small>Gratis</small>
+        </article>
+      </section>
+
+      <section class="layout">
+        <aside class="source-panel" aria-labelledby="sources-title">
+          <nav class="side-menu" aria-label="Secciones">
+            <button class="side-menu-button is-active" type="button" data-main-view="cards">Cartelera semanal</button>
+            <button class="side-menu-button" type="button" data-main-view="watchlist">Pel&iacute;culas vistas</button>
+            <button class="side-menu-button" type="button" data-main-view="map">Mapa</button>
+          </nav>
+        </aside>
+
+        <section class="content-view is-visible" id="cardsView" aria-label="Resultados de cartelera">
+          <div class="result-header">
+            <h2>Funciones encontradas</h2>
+            <select id="sortBy" aria-label="Ordenar resultados">
+              <option value="date">Ordenar por fecha</option>
+              <option value="price">Ordenar por precio</option>
+              <option value="venue">Ordenar por espacio</option>
+            </select>
+          </div>
+          <div class="cards-grid" id="cardsGrid"></div>
+        </section>
+
+        <section class="content-view" id="watchlistView" aria-labelledby="watchlist-title">
+          <div class="result-header">
+            <div>
+              <h2 id="watchlist-title">Pel&iacute;culas vistas</h2>
+              <p class="section-subtitle">Películas marcadas desde la cartelera con comentarios personales.</p>
+            </div>
+          </div>
+          <div class="watchlist-items watchlist-items-main" id="watchlistItems"></div>
+        </section>
+
+        <section class="content-view" id="mapView" aria-labelledby="map-title">
+          <div class="result-header">
+            <div>
+              <h2 id="map-title">Mapa de establecimientos</h2>
+              <p class="section-subtitle">Ubicaciones de los espacios con funciones cargadas.</p>
+            </div>
+          </div>
+
+          <div class="map-layout">
+            <div class="map-list" id="mapList"></div>
+            <div class="map-frame" id="mapCanvas" role="img" aria-label="Mapa con establecimientos señalizados"></div>
+          </div>
+        </section>
+      </section>
+
+      <p class="price-note">
+        * Los precios indicados en esta página no son 100% correctos y pueden estar sujetos a variaciones. Recomendamos visitar la página oficial del sitio que presenta la película para saber el precio indicado por el establecimiento.
+      </p>
+    </main>
+
+    <dialog id="sourceDialog">
+      <form method="dialog" class="dialog-body">
+        <button class="dialog-close" value="cancel" aria-label="Cerrar">×</button>
+        <h2>Sumar una fuente</h2>
+        <p>Este flujo sirve para registrar una sala, centro cultural o fuente de programación para revisar y normalizar.</p>
+        <label>
+          <span>Nombre del espacio o fuente</span>
+          <input id="sourceNameInput" type="text" placeholder="Ej. Palacio Libertad" />
+        </label>
+        <label>
+          <span>URL o contacto</span>
+          <input id="sourceUrlInput" type="url" placeholder="https://..." />
+        </label>
+        <menu>
+          <button value="cancel">Cancelar</button>
+          <button class="primary-button" id="saveSource" value="default">Guardar fuente</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <dialog id="posterDialog">
+      <form method="dialog" class="dialog-body" id="posterForm">
+        <button class="dialog-close" value="cancel" aria-label="Cerrar">×</button>
+        <h2 id="posterDialogTitle">Poster</h2>
+        <p>Pegá una URL de imagen o subí un archivo local para usarlo en esta película.</p>
+        <label>
+          <span>URL del poster</span>
+          <input id="posterUrlInput" type="url" placeholder="https://..." />
+        </label>
+        <label>
+          <span>Archivo local</span>
+          <input id="posterFileInput" type="file" accept="image/*" />
+        </label>
+        <menu>
+          <button value="cancel">Cancelar</button>
+          <button class="primary-button" id="savePoster" value="default">Guardar poster</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="commercial-data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
